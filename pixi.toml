@@ -1,0 +1,106 @@
+[workspace]
+name = "trellis"
+version = "0.1.0"
+description = "3D Generation Environment for TRELLIS"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[environments]
+# The 'local' environment includes base config + the 'local' feature
+local = ["local"]
+# The 'hpc' environment includes base config + the 'hpc' feature
+leonardo = ["leonardo"]
+# Default allows you to just run `pixi install` on your main rig without flags
+default = ["local"]
+
+[dependencies]
+# Base Environment
+python = "3.10.*"
+ninja = "*"
+libjpeg-turbo = "*"
+pip = "*"
+
+[pypi-dependencies]
+# --- Basic ---
+torch = "==2.7.1"
+torchvision = "==0.22.1"
+pillow = "*" # Note: Swap this to `pillow-simd = "*"` if you strictly need the --train optimization
+imageio = "*"
+imageio-ffmpeg = "*"
+tqdm = "*"
+easydict = "*"
+opencv-python-headless = "*"
+scipy = "*"
+rembg = "*"
+onnxruntime = "*"
+trimesh = "*"
+open3d = "*"
+xatlas = "*"
+pyvista = "*"
+pymeshfix = "*"
+igraph = "*"
+transformers = "*"
+
+# --- Train ---
+tensorboard = "*"
+pandas = "*"
+lpips = "*"
+
+# --- Demo ---
+gradio = "*"
+gradio_litmodel3d = "*"
+
+# --- Acceleration ---
+xformers = "*"
+
+# --- 3D & Sparse Convolutions ---
+# Note: If spconv-cu128 isn't published yet, fallback to spconv-cu120
+spconv-cu120 = "*"
+psutil = ">=7.2.2, <8"
+objaverse = ">=0.1.7, <0.2"
+viser = ">=0.2.11, <0.3"
+sapien = ">=3.0.3, <4"
+blenderproc = ">=2.8.0, <3"
+
+[tasks]
+install-diff-rasterization = { cmd = "pip install git+https://github.com/autonomousvision/mip-splatting.git#subdirectory=submodules/diff-gaussian-rasterization --no-build-isolation" }
+install-flashattn = { cmd = "pip install flash-attn --no-build-isolation --no-cache-dir" }
+install-utils3d = { cmd = "pip install git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8 --no-build-isolation" }
+install-nvdiffrast = { cmd = "pip install git+https://github.com/NVlabs/nvdiffrast.git@v0.3.3 --no-build-isolation" }
+install-diffoctreerast = { cmd = "pip install git+https://github.com/JeffreyXiang/diffoctreerast.git --no-build-isolation" }
+install-sam2 = { cmd = "pip install --verbose git+https://github.com/facebookresearch/sam2.git --no-build-isolation" }
+
+# # Convert a TRELLIS articulation result into a URDF.
+# #   single:  pixi run urdf --base_dir pm_results_leonardo/<cat>/<run>
+# #   batch:   pixi run urdf --root pm_results_leonardo --batch
+urdf = { cmd = "python articulation_to_urdf.py" }
+
+install-submodules = { depends-on = [
+    'install-diff-rasterization',
+    'install-flashattn',
+    'install-kaolin',
+    'install-utils3d',
+    'install-nvdiffrast',
+    'install-diffoctreerast',
+    'install-sam2',
+] }
+
+[feature.local.activation.env]
+CUDA_HOME = "/usr/local/cuda-12.8/"
+
+[feature.local.dependencies]
+# Compilers only needed locally
+gcc_linux-64 = "11.*"
+gxx_linux-64 = "11.*"
+
+[feature.local.pypi-options]
+extra-index-urls = ["https://download.pytorch.org/whl/cu128"]
+
+[feature.local.tasks]
+install-kaolin = { cmd = "pip install kaolin==0.18.0 -f https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.7.0_cu128.html" }
+
+[feature.leonardo.pypi-options]
+extra-index-urls = ["https://download.pytorch.org/whl/cu126"]
+
+[feature.leonardo.tasks]
+install-kaolin = { cmd = "pip install 'setuptools<71'; IGNORE_TORCH_VER=1 TORCH_CUDA_ARCH_LIST='8.0' pip install --no-build-isolation git+https://github.com/NVIDIAGameWorks/kaolin.git@v0.17.0" }
