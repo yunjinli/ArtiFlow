@@ -11,7 +11,7 @@ Official implementation for the paper **"ArtiFlow: Part-wise Structured Latent F
 <table>
   <tr>
     <th align="center">ArtiFlow (Ours)</th>
-    <th align="center">PAct (SIGGRAPH 2026)</th>
+    <th align="center"><a href="https://github.com/PAct-project/PAct">PAct (SIGGRAPH 2026)</a></th>
   </tr>
   <tr>
     <td align="center">
